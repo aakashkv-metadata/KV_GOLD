@@ -1,0 +1,88 @@
+/* ==========================================================================
+   KV GOLD — DATA RAIN ANIMATION STYLES
+   Sophisticated flowing golden particle streams in deep burgundy atmosphere
+   ========================================================================== */
+
+.dr-root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 2;
+}
+
+.dr-root.dr-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  width: 100svw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Canvas 1: Main High-Performance Particle Engine */
+.dr-main {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Canvas 2: Ambient Gold Luminescence / Bloom Layer */
+.dr-bloom {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  filter: blur(8px) brightness(1.25);
+  opacity: 0.42;
+  mix-blend-mode: screen;
+  z-index: 2;
+}
+
+/* Layer 3: Contrast Preserving Luxury Vignette */
+.dr-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 50%,
+    rgba(24, 5, 11, 0.12) 0%,
+    rgba(20, 4, 9, 0.45) 50%,
+    rgba(13, 3, 7, 0.82) 80%,
+    #0d0307 100%
+  );
+  z-index: 3;
+}
+
+/* Layer 4: Micro Physical Texture Grain */
+.dr-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+  z-index: 4;
+}
+
+/* Custom modifier for KV GOLD Welcome Screen */
+.welcome-datarain-bg {
+  z-index: 3;
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.welcome-datarain-bg.stage-fading-out {
+  opacity: 0;
+}
+

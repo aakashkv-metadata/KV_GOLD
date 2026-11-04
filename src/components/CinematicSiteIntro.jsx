@@ -1,19 +1,27 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import CrumpledPaperReveal from './CrumpledPaperReveal';
+import DataRain, { KV_GOLD_PALETTE } from './DataRain';
 import '../styles/cinematic-intro.css';
+import '../styles/crumpled-paper.css';
+import '../styles/data-rain.css';
 
 /**
- * KVGoldCinematicIntro — Official Full-Screen Brand Entry & Cinematic Audio Experience
+ * KV GOLD — Interactive Hover-to-Unwrap Luxury Paper Invitation
  * 
- * Synchronized H.264 Portrait Video (720x1280, 9:16) + AAC Stereo Sound Track.
- * - Edge-to-edge mobile presentation with zero horizontal/vertical crop.
- * - Full visibility of KV pentagon emblem, KV GOLD wordmark, tagline, jewellery, and progress indicator.
- * - Attempts unmuted audio-visual playback first; falls back gracefully to muted playback if browser policy restricts unmuted autoplay.
- * - Seamless atmospheric burgundy/gold backdrop extension for ultrawide, desktop, tablet and tall phone viewports.
+ * Minimal, tactile luxury opening experience:
+ * 1. Single beautifully crumpled and folded paper invitation in the centre of deep burgundy space.
+ * 2. Hover over paper (Desktop) -> Smoothly unfolds cloth simulation, revealing ONLY the KV GOLD logo and name.
+ * 3. Pointer leaves paper -> Smoothly folds and wraps itself back into the closed crumpled ball.
+ * 4. Click revealed brand identity -> Instantly starts existing intro video with original audible sound.
+ * 5. Mobile equivalent: First tap unfolds, second tap on brand identity starts video with sound, tap outside closes.
+ * 6. Video finishes naturally -> Seamlessly transitions into KV GOLD homepage.
  */
+
 const MOBILE_VIDEO_SRC = '/videos/kv-gold-intro-final.mp4';
 const DESKTOP_VIDEO_SRC = '/videos/kv-gold-intro-desktop.mp4';
 const MOBILE_POSTER_SRC = '/videos/kv-gold-intro-poster.jpg';
 const DESKTOP_POSTER_SRC = '/videos/kv-gold-intro-poster-desktop.jpg';
+const BRAND_INVITATION_IMG = '/images/kv-gold-brand-invitation-opt.jpg';
 
 // Breakpoint: Desktop & Wide screens (landscape with min-width 900px, or any screen min-width 1024px)
 const DESKTOP_MEDIA_QUERY = '(min-width: 1024px), ((min-width: 900px) and (orientation: landscape))';
@@ -25,9 +33,14 @@ function getIsDesktop() {
 
 export default function CinematicSiteIntro({ onComplete }) {
   const videoRef = useRef(null);
-  
-  // State Machine: LOADING | PLAYING | BLOCKED | ENDING | COMPLETE
-  const [phase, setPhase] = useState('LOADING');
+  const paperRef = useRef(null);
+
+  // Experience Lifecycle: 'INVITATION' | 'PLAYING_VIDEO' | 'ENDING' | 'COMPLETE'
+  const [stage, setStage] = useState('INVITATION');
+
+  // Paper open state (true when unfolded via hover or tap, false when wrapped)
+  const [isOpen, setIsOpen] = useState(false);
+  const [isUnfoldComplete, setIsUnfoldComplete] = useState(false);
 
   // Responsive video variant: mobile (portrait) vs desktop (landscape)
   const [isDesktop, setIsDesktop] = useState(getIsDesktop);
@@ -35,16 +48,17 @@ export default function CinematicSiteIntro({ onComplete }) {
   isDesktopRef.current = isDesktop;
 
   const transitionStartedRef = useRef(false);
+  const hasEnteredRef = useRef(false);
   const exitTimeoutRef = useRef(null);
 
-  // 1. Mount Lifecycle: Body Scroll Lock, Viewport Listener & Playback Attempt
+  // 1. Mount Lifecycle: Body Scroll Lock & Viewport Adaptation
   useEffect(() => {
-    // Enforce body scroll lock during intro
+    // Lock scrolling during the welcome experience
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     window.scrollTo(0, 0);
 
-    console.log(`[KV INTRO] KV GOLD cinematic intro mounted (${isDesktopRef.current ? '16:9 Landscape Desktop' : '9:16 Portrait Mobile'}).`);
+    console.log(`[KV INVITATION] KV GOLD luxury paper invitation mounted (${isDesktopRef.current ? 'Desktop' : 'Mobile'}).`);
 
     // Responsive media-query listener for dynamic viewport adaptation
     const mql = window.matchMedia(DESKTOP_MEDIA_QUERY);
@@ -78,70 +92,114 @@ export default function CinematicSiteIntro({ onComplete }) {
 
     // Reduced Motion Accessibility Check
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      console.log('[KV INTRO] Reduced motion preference detected. Exiting.');
-      startExitTransition();
+      setIsOpen(true);
+      setIsUnfoldComplete(true);
     }
 
-    // Defensive Safety Timeout (15s) in case media pipeline hangs
-    const safetyTimer = setTimeout(() => {
-      if (!transitionStartedRef.current) {
-        console.warn('[KV INTRO] Defensive safety timer fired. Completing intro.');
-        startExitTransition();
+    // Expose reset helper for testing and development
+    window.__resetIntro = () => {
+      hasEnteredRef.current = false;
+      transitionStartedRef.current = false;
+      if (videoRef.current) {
+        try {
+          videoRef.current.pause();
+          videoRef.current.currentTime = 0;
+        } catch (e) {}
       }
-    }, 15000);
-
-    // Trigger playback on mount
-    attemptPlay();
+      if (paperRef.current && paperRef.current.close) {
+        paperRef.current.close();
+      }
+      setIsOpen(false);
+      setIsUnfoldComplete(false);
+      setStage('INVITATION');
+    };
 
     return () => {
+      delete window.__resetIntro;
       document.body.style.overflow = originalOverflow;
       if (mql.removeEventListener) {
         mql.removeEventListener('change', handleMediaChange);
       } else {
         mql.removeListener(handleMediaChange);
       }
-      clearTimeout(safetyTimer);
       if (exitTimeoutRef.current) clearTimeout(exitTimeoutRef.current);
     };
   }, []);
 
-  // 2. Programmatic Cinematic Audio-Visual Playback Function
-  const attemptPlay = async () => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
+  // 2. Open / Close State Callbacks from Paper
+  const handleOpenChange = useCallback((open) => {
+    setIsOpen(open);
+    if (!open) {
+      setIsUnfoldComplete(false);
+    }
+  }, []);
 
-    try {
-      // Priority 1: Attempt unmuted playback for full cinematic sound experience
-      videoEl.muted = false;
-      videoEl.volume = 1.0;
-      const playPromise = videoEl.play();
-      if (playPromise !== undefined) {
-        await playPromise;
-        console.log('[KV INTRO] Unmuted video + audio playback started successfully.');
-        setPhase('PLAYING');
-      }
-    } catch (unmutedErr) {
-      console.warn('[KV INTRO] Unmuted autoplay restricted by browser policy; falling back to muted autoplay:', unmutedErr);
+  const handleUnfoldComplete = useCallback(() => {
+    setIsUnfoldComplete(true);
+  }, []);
+
+  // 3. Critical Brand Identity Click Interaction — Starts Intro Video with Audible Sound
+  // Synchronous execution on direct user activation ensures unmuted browser audio playback.
+  const handleBrandClick = useCallback((e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    if (hasEnteredRef.current) return;
+    hasEnteredRef.current = true;
+
+    console.log('[KV INVITATION] User activated revealed brand identity! Starting audible video playback.');
+
+    const videoEl = videoRef.current;
+    if (videoEl) {
       try {
-        // Priority 2: Fallback automatically to muted autoplay so intro plays immediately on arrival
-        videoEl.muted = true;
-        await videoEl.play();
-        setPhase('PLAYING');
-        console.log('[KV INTRO] Muted video intro playback started automatically.');
-      } catch (mutedErr) {
-        console.error('[KV INTRO] Playback blocked by strict browser policy:', mutedErr);
-        setPhase('BLOCKED');
+        videoEl.muted = false;
+        videoEl.volume = 1.0;
+        videoEl.currentTime = 0;
+        const playPromise = videoEl.play();
+        if (playPromise !== undefined) {
+          playPromise
+            .then(() => {
+              console.log('[KV INTRO] Unmuted cinematic video & stereo audio streaming successfully!');
+            })
+            .catch((unmutedErr) => {
+              console.warn('[KV INTRO] Platform audio policy restricted unmuted playback; falling back to muted playback:', unmutedErr);
+              videoEl.muted = true;
+              videoEl.play().catch((mutedErr) => {
+                console.error('[KV INTRO] Video playback encountered unexpected block:', mutedErr);
+              });
+            });
+        }
+      } catch (err) {
+        console.error('[KV INTRO] Exception while initiating video play:', err);
       }
     }
-  };
 
-  // 3. Driven Exit Transition Sequence (Triggered by video end or error)
+    // Concurrently trigger visual cross-fade into full-screen video
+    setStage('PLAYING_VIDEO');
+  }, []);
+
+  // 4. Background Click / Tap (Mobile: Close open paper if user taps outside)
+  const handleBackgroundAction = useCallback((e) => {
+    if (stage !== 'INVITATION') return;
+    if (e && e.target && e.target.closest && e.target.closest('.paper-box-wrapper')) {
+      return;
+    }
+    if (isOpen && paperRef.current && paperRef.current.close) {
+      paperRef.current.close();
+      setIsOpen(false);
+      setIsUnfoldComplete(false);
+    }
+  }, [stage, isOpen]);
+
+  // 5. Driven Exit Transition Sequence (Triggered upon natural video completion)
   const startExitTransition = () => {
     if (transitionStartedRef.current) return;
     transitionStartedRef.current = true;
-    console.log('[KV INTRO] Video completed. Starting gold bloom transition into website.');
 
-    setPhase('ENDING');
+    console.log('[KV INTRO] Video completed. Revealing website homepage.');
+    setStage('ENDING');
 
     if (videoRef.current) {
       try {
@@ -151,10 +209,10 @@ export default function CinematicSiteIntro({ onComplete }) {
       }
     }
 
-    // Expand gold bloom for 800ms, then cleanly release overlay and unfreeze Lenis scroll
+    // Expand gold bloom for 1000ms, then cleanly release overlay and unfreeze Lenis scroll
     exitTimeoutRef.current = setTimeout(() => {
       console.log('[KV INTRO] Transition finished. Revealing main KV GOLD website.');
-      setPhase('COMPLETE');
+      setStage('COMPLETE');
       document.body.style.overflow = '';
       window.scrollTo(0, 0);
       if (onComplete) {
@@ -163,40 +221,9 @@ export default function CinematicSiteIntro({ onComplete }) {
     }, 1000);
   };
 
-  // 4. HTML5 Video Media Event Handlers
-  const handleLoadedMetadata = () => {
-    console.log('[KV INTRO] Video metadata loaded. Duration:', videoRef.current?.duration, 'Dimensions:', videoRef.current?.videoWidth, 'x', videoRef.current?.videoHeight);
-  };
-
-  const handleLoadedData = () => {
-    console.log('[KV INTRO] Video data loaded.');
-    if (phase === 'LOADING') {
-      attemptPlay();
-    }
-  };
-
-  const handleCanPlay = () => {
-    console.log('[KV INTRO] Video canplay event fired.');
-    if (phase === 'LOADING') {
-      attemptPlay();
-    }
-  };
-
-  const handlePlaying = () => {
-    console.log('[KV INTRO] Video playing event fired.');
-    setPhase('PLAYING');
-  };
-
-  const handleWaiting = () => {
-    console.log('[KV INTRO] Video waiting/buffering.');
-  };
-
-  const handleStalled = () => {
-    console.log('[KV INTRO] Video stream stalled.');
-  };
-
+  // 6. Video Media Event Handlers
   const handleVideoEnded = () => {
-    console.log('[KV INTRO] Video onended fired naturally. Initiating exit transition.');
+    console.log('[KV INTRO] Video natural onended fired. Initiating website reveal transition.');
     startExitTransition();
   };
 
@@ -205,65 +232,140 @@ export default function CinematicSiteIntro({ onComplete }) {
     startExitTransition();
   };
 
-  if (phase === 'COMPLETE') {
+  if (stage === 'COMPLETE') {
     return null;
   }
 
+  const isVideoVisible = stage === 'PLAYING_VIDEO' || stage === 'ENDING';
+
   return (
     <div
-      className={`cinematic-intro-root ${phase === 'ENDING' ? 'is-finishing' : ''} ${isDesktop ? 'variant-desktop' : 'variant-mobile'}`}
-      aria-label="KV GOLD Opening Brand Film"
+      className={`crumpled-welcome-root ${stage === 'ENDING' ? 'is-finishing' : ''}`}
+      aria-label="KV GOLD Interactive Invitation"
+      onClick={handleBackgroundAction}
+      onPointerUp={(e) => {
+        if (e.pointerType === 'touch') {
+          handleBackgroundAction(e);
+        }
+      }}
     >
-      {/* Seamless Ambient Backdrop Extension derived from the video frame */}
+      {/* Layer 1: Seamless Ambient Backdrop */}
       <div
-        className={`cinematic-intro-ambient-backdrop ${isDesktop ? 'is-desktop-backdrop' : 'is-mobile-backdrop'}`}
+        className={`crumpled-ambient-backdrop ${isDesktop ? 'is-desktop' : 'is-mobile'}`}
         aria-hidden="true"
       />
 
-      {/* Atmospheric Burgundy & Gold Lighting Gradients */}
-      <div className="cinematic-intro-bg" aria-hidden="true" />
-      <div className="cinematic-intro-radial-glow" aria-hidden="true" />
+      {/* Layer 2: Deep Obsidian & Royal Burgundy Aura */}
+      <div className="crumpled-atmospheric-bg" aria-hidden="true" />
 
-      {/* Gold Light Bloom Wave for Exit Transition */}
-      <div className={`cinematic-intro-gold-bloom ${phase === 'ENDING' ? 'bloom-active' : ''}`} aria-hidden="true" />
+      {/* Layer 2.5: Atmospheric Golden DataRain Particle Streams (Continuous & Zero-Reset) */}
+      <DataRain
+        fullscreen={false}
+        palette={KV_GOLD_PALETTE}
+        particleCount={650}
+        speed={0.65}
+        bloom={true}
+        vignette={false}
+        grain={true}
+        centerAttenuation={true}
+        interactive={true}
+        className="welcome-datarain-bg"
+      />
 
-      {/* Responsive Viewport Video Framing Wrapper */}
-      <div className={`cinematic-intro-video-wrap ${isDesktop ? 'is-desktop-wrap' : 'is-mobile-wrap'}`}>
+      {/* Layer 3: Contrast Preserving Central Glow & Atmosphere */}
+      <div className="crumpled-radial-glow" aria-hidden="true" />
+
+      {/* Layer 3: Subtle Gold Dust Specks floating in space */}
+      <div className="crumpled-dust-particle" style={{ width: 4, height: 4, top: '22%', left: '18%', animationDelay: '0s' }} aria-hidden="true" />
+      <div className="crumpled-dust-particle" style={{ width: 5, height: 5, top: '72%', left: '82%', animationDelay: '-4s' }} aria-hidden="true" />
+      <div className="crumpled-dust-particle" style={{ width: 3, height: 3, top: '40%', left: '78%', animationDelay: '-8s' }} aria-hidden="true" />
+      <div className="crumpled-dust-particle" style={{ width: 4, height: 4, top: '65%', left: '22%', animationDelay: '-2s' }} aria-hidden="true" />
+
+      {/* Layer 4: Gold Bloom Transition Wave */}
+      <div
+        className={`crumpled-gold-bloom ${stage === 'ENDING' ? 'bloom-active' : ''}`}
+        aria-hidden="true"
+      />
+
+      {/* Layer 5: Preloaded Full-Screen Intro Video (Mounted continuously) */}
+      <div
+        className={`crumpled-video-wrap ${isVideoVisible ? 'is-active' : ''}`}
+        aria-hidden={!isVideoVisible}
+      >
         <video
           ref={videoRef}
           src={isDesktop ? DESKTOP_VIDEO_SRC : MOBILE_VIDEO_SRC}
           poster={isDesktop ? DESKTOP_POSTER_SRC : MOBILE_POSTER_SRC}
-          className={`cinematic-intro-video ${isDesktop ? 'is-desktop-video' : 'is-mobile-video'}`}
+          className={`crumpled-intro-video ${isDesktop ? 'is-desktop-video' : 'is-mobile-video'}`}
           playsInline
-          autoPlay
           preload="auto"
           disablePictureInPicture
-          onLoadedMetadata={handleLoadedMetadata}
-          onLoadedData={handleLoadedData}
-          onCanPlay={handleCanPlay}
-          onPlaying={handlePlaying}
-          onWaiting={handleWaiting}
-          onStalled={handleStalled}
           onEnded={handleVideoEnded}
           onError={handleVideoError}
         />
       </div>
 
-      {/* Autoplay Blocked Fallback Action Button */}
-      {phase === 'BLOCKED' && (
-        <div className="cinematic-intro-blocked-fallback">
-          <button
-            type="button"
-            className="cinematic-intro-play-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              attemptPlay();
-            }}
+      {/* Layer 6: Minimal Interactive Paper Stage */}
+      <div
+        className={`crumpled-paper-stage ${stage === 'PLAYING_VIDEO' || stage === 'ENDING' ? 'stage-fading-out' : ''}`}
+        aria-hidden={isVideoVisible}
+        onClick={(e) => e.stopPropagation()}
+        onPointerUp={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+      >
+        <div
+          className={`paper-box-wrapper ${isOpen ? 'is-open' : 'is-wrapped'}`}
+          onPointerEnter={(e) => {
+            if (e.pointerType === 'touch') return;
+            if (paperRef.current && paperRef.current.open) {
+              paperRef.current.open();
+            }
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === 'touch') return;
+            if (paperRef.current && paperRef.current.close) {
+              paperRef.current.close();
+            }
+          }}
+        >
+          {/* Ground shadow beneath paper */}
+          <div className="paper-ambient-floor-shadow" aria-hidden="true" />
+
+          {/* WebGL 3D Crumpled Paper Component (Unfolds on hover, wraps back on leave) */}
+          <CrumpledPaperReveal
+            ref={paperRef}
+            image={BRAND_INVITATION_IMG}
+            alt="KV GOLD Luxury Brand Invitation"
+            trigger="hover"
+            startState="crumpled"
+            fold="thirds"
+            shape={1}
+            ratio="4:5"
+            paper="#150308"
+            border="0px"
+            radius="3px"
+            creases={65}
+            finish="satin"
+            light={75}
+            ballSize={isDesktop ? 135 : 115}
+            shadow="rgba(10, 2, 5, 0.75)"
+            disableRecrumple={false}
+            onOpenChange={handleOpenChange}
+            onUnfoldComplete={handleUnfoldComplete}
+            onPosterClick={handleBrandClick}
+            style={{ width: '100%', height: '100%' }}
+          />
+
+          {/* Brand Identity Glow Aura (Atmospheric luxury overlay, pointer-events: none) */}
+          <div
+            className={`brand-identity-hotspot ${isOpen ? 'is-interactive' : ''}`}
+            aria-hidden="true"
           >
-            ✦ ENTER KV GOLD ✦
-          </button>
+            {/* Subtle interactive hover aura indicating clickability */}
+            <div className="brand-identity-glow-aura" aria-hidden="true" />
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

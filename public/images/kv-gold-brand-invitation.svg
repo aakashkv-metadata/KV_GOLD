@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <!-- Deep Royal Burgundy Velvet Background -->
+    <radialGradient id="invitationBg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#360714" />
+      <stop offset="50%" stop-color="#1B040B" />
+      <stop offset="90%" stop-color="#0E0206" />
+      <stop offset="100%" stop-color="#070103" />
+    </radialGradient>
+
+    <!-- Metallic Gold Foil Gradient -->
+    <linearGradient id="invGoldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8E7" />
+      <stop offset="25%" stop-color="#FCEBA2" />
+      <stop offset="50%" stop-color="#D4AF37" />
+      <stop offset="80%" stop-color="#9C781A" />
+      <stop offset="100%" stop-color="#FFEBB0" />
+    </linearGradient>
+
+    <radialGradient id="crestMaroonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7A0019" />
+      <stop offset="100%" stop-color="#140308" />
+    </radialGradient>
+
+    <radialGradient id="goldAura" cx="50%" cy="46%" r="40%">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.16" />
+      <stop offset="60%" stop-color="#7A0019" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <filter id="subtleShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+  </defs>
+
+  <style>
+    .brand-wordmark {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 800;
+      letter-spacing: 0.32em;
+    }
+  </style>
+
+  <!-- Background -->
+  <rect width="800" height="1000" fill="url(#invitationBg)" />
+  <rect width="800" height="1000" fill="url(#goldAura)" />
+
+  <!-- Subtle refined hairline border -->
+  <rect x="30" y="30" width="740" height="940" fill="none" stroke="url(#invGoldFoil)" stroke-width="1.2" stroke-opacity="0.5" />
+  <rect x="38" y="38" width="724" height="924" fill="none" stroke="#F9E79F" stroke-width="0.6" stroke-opacity="0.25" />
+
+  <!-- Corner luxury accents -->
+  <circle cx="34" cy="34" r="2.5" fill="#D4AF37" />
+  <circle cx="766" cy="34" r="2.5" fill="#D4AF37" />
+  <circle cx="34" cy="966" r="2.5" fill="#D4AF37" />
+  <circle cx="766" cy="966" r="2.5" fill="#D4AF37" />
+
+  <!-- Central Brand Identity Group -->
+  <g transform="translate(400, 470)" filter="url(#subtleShadow)">
+    
+    <!-- Authentic KV GOLD Crown Crest Emblem (gold-crest.svg) -->
+    <g transform="translate(-75, -155)">
+      <!-- Crest Ambient Halo -->
+      <circle cx="75" cy="75" r="88" fill="#D4AF37" opacity="0.14" filter="url(#goldGlow)" />
+
+      <!-- Crest Pentagon Frame -->
+      <rect width="150" height="150" rx="34" fill="url(#crestMaroonGlow)" stroke="url(#invGoldFoil)" stroke-width="3" />
+
+      <!-- Royal Crown / Crest Contour -->
+      <path d="M42 54 L75 30 L108 54 L99 102 L51 102 Z" fill="none" stroke="url(#invGoldFoil)" stroke-width="4" stroke-linejoin="round" />
+      <circle cx="42" cy="51" r="4.2" fill="url(#invGoldFoil)" />
+      <circle cx="75" cy="27" r="5.6" fill="url(#invGoldFoil)" />
+      <circle cx="108" cy="51" r="4.2" fill="url(#invGoldFoil)" />
+
+      <!-- KV Monogram -->
+      <text x="75" y="87" font-family="'Cinzel', serif" font-size="32" font-weight="bold" fill="url(#invGoldFoil)" text-anchor="middle" letter-spacing="1.5">KV</text>
+      <line x1="56" y1="93" x2="94" y2="93" stroke="url(#invGoldFoil)" stroke-width="2.2" />
+    </g>
+
+    <!-- Company Name: KV GOLD -->
+    <text x="0" y="85" text-anchor="middle" fill="url(#invGoldFoil)" font-size="52" class="brand-wordmark" filter="url(#goldGlow)">KV GOLD</text>
+
+    <!-- Subtle luxury accent dots below wordmark -->
+    <circle cx="-16" cy="118" r="1.8" fill="#D4AF37" opacity="0.6" />
+    <polygon points="0,115 4,119 0,123 -4,119" fill="#FFF2B2" opacity="0.8" />
+    <circle cx="16" cy="118" r="1.8" fill="#D4AF37" opacity="0.6" />
+  </g>
+</svg>
+

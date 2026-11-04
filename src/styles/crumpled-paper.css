@@ -1,0 +1,320 @@
+/* ==========================================================================
+   KV GOLD — INTERACTIVE HOVER-TO-UNWRAP LUXURY PAPER INVITATION
+   Minimal, tactile, and prestigious digital invitation experience
+   ========================================================================== */
+
+.crumpled-welcome-root {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  width: 100svw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 99999999;
+  background-color: #0c0407;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  box-sizing: border-box;
+}
+
+/* Atmospheric Layer 1: Ambient Backdrop Video / Poster */
+.crumpled-ambient-backdrop {
+  position: absolute;
+  inset: -15%;
+  width: 130%;
+  height: 130%;
+  background-image: url('/videos/kv-gold-intro-poster.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(56px) brightness(0.36) saturate(1.15);
+  transform: scale(1.1);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 1s ease;
+}
+
+@media (min-width: 1024px), ((min-width: 900px) and (orientation: landscape)) {
+  .crumpled-ambient-backdrop.is-desktop {
+    background-image: url('/videos/kv-gold-intro-poster-desktop.jpg');
+    filter: blur(50px) brightness(0.38) saturate(1.15);
+  }
+}
+
+/* Atmospheric Layer 2: Deep Obsidian & Royal Burgundy Aura */
+.crumpled-atmospheric-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 48%, rgba(68, 8, 22, 0.42) 0%, rgba(20, 4, 9, 0.88) 60%, #0c0407 95%),
+    #0c0407;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Atmospheric Layer 3: Central Champagne-Gold Lighting */
+.crumpled-radial-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, rgba(249, 231, 159, 0.16) 0%, rgba(122, 0, 25, 0.12) 45%, transparent 75%);
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Atmospheric Layer 4: Subtle Floating Gold Dust Specks */
+.crumpled-dust-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF8D6 0%, #D4AF37 70%, transparent 100%);
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 4;
+  animation: dustDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes dustDrift {
+  0% { transform: translate(0, 0) scale(0.9); opacity: 0.25; }
+  50% { transform: translate(15px, -20px) scale(1.1); opacity: 0.55; }
+  100% { transform: translate(-15px, 20px) scale(0.85); opacity: 0.25; }
+}
+
+/* Gold Bloom Transition Wave (Fires upon Intro Video End) */
+.crumpled-gold-bloom {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 245, 204, 0.95) 0%, rgba(212, 175, 55, 0.6) 42%, transparent 78%);
+  filter: blur(60px);
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+  z-index: 20;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crumpled-gold-bloom.bloom-active {
+  opacity: 1;
+  transform: scale(1.7);
+}
+
+/* ==========================================================================
+   VIDEO ELEMENT PRESENTATION LAYER
+   Mounted continuously from the start. Begins unmuted playback
+   synchronously upon clicking the revealed brand identity.
+   ========================================================================== */
+
+.crumpled-video-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.crumpled-video-wrap.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.crumpled-intro-video {
+  width: min(93vw, calc(94vh * (9 / 16)));
+  width: min(93vw, calc(94dvh * (9 / 16)));
+  height: auto;
+  aspect-ratio: 9 / 16;
+  max-width: calc(94vh * (9 / 16));
+  max-width: calc(94dvh * (9 / 16));
+  max-height: 94vh;
+  max-height: 94dvh;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+  border: none;
+  margin: auto;
+  padding: 0;
+  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 88%, transparent 100%);
+  mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 88%, transparent 100%);
+}
+
+@media (min-width: 1024px), ((min-width: 900px) and (orientation: landscape)) {
+  .crumpled-intro-video.is-desktop-video {
+    width: 100vw;
+    width: 100svw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center center;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ==========================================================================
+   MINIMAL INTERACTIVE PAPER STAGE
+   Contains the single tactile paper invitation. Absolutely no extra text/UI.
+   ========================================================================== */
+
+.crumpled-paper-stage {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.crumpled-paper-stage.stage-fading-out {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+/* Paper Container Dimensions & 3D Lighting Shadow — Universal Responsive Layout */
+.paper-box-wrapper {
+  position: relative;
+  /* Fluid width based on viewport width, capped by available viewport height at 4:5 ratio */
+  width: min(84vw, calc(72dvh * 0.8), 440px);
+  aspect-ratio: 4 / 5;
+  height: auto;
+  max-height: min(72dvh, 550px);
+  max-width: min(84vw, 440px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Mobile Landscape Adaptation (Short Viewports) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .paper-box-wrapper {
+    width: min(calc(78dvh * 0.8), 340px);
+    max-height: 78dvh;
+    max-width: calc(78dvh * 0.8);
+  }
+}
+
+/* Ultra-Compact Screens (<= 340px width) */
+@media (max-width: 340px) {
+  .paper-box-wrapper {
+    width: min(88vw, calc(70dvh * 0.8));
+    max-width: 88vw;
+    max-height: 70dvh;
+  }
+}
+
+/* Desktop and Large Tablets */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .paper-box-wrapper {
+    width: 440px;
+    max-height: 550px;
+    max-width: 440px;
+  }
+}
+
+/* Soft ambient ground shadow beneath paper */
+.paper-ambient-floor-shadow {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 76%;
+  height: 38px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, rgba(20, 5, 10, 0.45) 50%, transparent 80%);
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: 9;
+  transition: width 0.7s ease, height 0.7s ease, opacity 0.7s ease;
+}
+
+.paper-box-wrapper.is-open .paper-ambient-floor-shadow {
+  width: 96%;
+  height: 48px;
+  bottom: -32px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.88) 0%, rgba(30, 8, 14, 0.5) 60%, transparent 85%);
+  filter: blur(20px);
+}
+
+/* ==========================================================================
+   REVEALED BRAND IDENTITY ATMOSPHERE
+   Purely a visual glow overlay. Non-intercepting so the underlying WebGL
+   CrumpledPaperReveal receives all pointer, hover, and click events unbroken.
+   ========================================================================== */
+
+.brand-identity-hotspot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  pointer-events: none !important;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.4s ease;
+}
+
+.brand-identity-hotspot.is-interactive {
+  opacity: 1;
+  pointer-events: none !important;
+}
+
+/* Subtle luxury hover glow on the revealed brand identity */
+.brand-identity-glow-aura {
+  position: absolute;
+  width: min(260px, 70%);
+  height: min(260px, 70%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(249, 231, 159, 0.18) 0%, rgba(212, 175, 55, 0.08) 50%, transparent 72%);
+  filter: blur(24px);
+  opacity: 0.6;
+  pointer-events: none !important;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.paper-box-wrapper.is-open:hover .brand-identity-glow-aura {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+/* Reduced Motion Safety */
+@media (prefers-reduced-motion: reduce) {
+  .crumpled-dust-particle,
+  .brand-identity-glow-aura {
+    animation: none !important;
+  }
+}
