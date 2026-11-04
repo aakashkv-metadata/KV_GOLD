@@ -17,8 +17,8 @@ import '../styles/data-rain.css';
  * 6. Video finishes naturally -> Seamlessly transitions into KV GOLD homepage.
  */
 
-const MOBILE_VIDEO_SRC = '/videos/kv-gold-intro-final.mp4';
-const DESKTOP_VIDEO_SRC = '/videos/kv-gold-intro-desktop.mp4';
+const MOBILE_VIDEO_SRC = '/videos/Gold_coin_brand_video_intro_f8997365.mp4';
+const DESKTOP_VIDEO_SRC = '/videos/Gold_coin_brand_introduction_video_53e51ce1.mp4';
 const MOBILE_POSTER_SRC = '/videos/kv-gold-intro-poster.jpg';
 const DESKTOP_POSTER_SRC = '/videos/kv-gold-intro-poster-desktop.jpg';
 const BRAND_INVITATION_IMG = '/images/kv-gold-brand-invitation-opt.jpg';
@@ -66,20 +66,6 @@ export default function CinematicSiteIntro({ onComplete }) {
       const nextIsDesktop = e.matches;
       if (isDesktopRef.current !== nextIsDesktop) {
         isDesktopRef.current = nextIsDesktop;
-        const videoEl = videoRef.current;
-        if (videoEl) {
-          const currentTime = videoEl.currentTime || 0;
-          const wasPaused = videoEl.paused;
-          const nextSrc = nextIsDesktop ? DESKTOP_VIDEO_SRC : MOBILE_VIDEO_SRC;
-          const nextPoster = nextIsDesktop ? DESKTOP_POSTER_SRC : MOBILE_POSTER_SRC;
-
-          videoEl.poster = nextPoster;
-          videoEl.src = nextSrc;
-          videoEl.currentTime = currentTime;
-          if (!wasPaused) {
-            videoEl.play().catch(() => {});
-          }
-        }
         setIsDesktop(nextIsDesktop);
       }
     };
@@ -292,6 +278,10 @@ export default function CinematicSiteIntro({ onComplete }) {
         className={`crumpled-video-wrap ${isVideoVisible ? 'is-active' : ''}`}
         aria-hidden={!isVideoVisible}
       >
+        {/* Ambient Video Atmosphere: Seamless champagne/burgundy aura matching the video palette */}
+        <div className="crumpled-video-ambient-backdrop" aria-hidden="true" />
+        <div className="crumpled-video-ambient-glow" aria-hidden="true" />
+
         <video
           ref={videoRef}
           src={isDesktop ? DESKTOP_VIDEO_SRC : MOBILE_VIDEO_SRC}

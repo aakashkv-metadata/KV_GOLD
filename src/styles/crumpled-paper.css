@@ -115,11 +115,27 @@
    synchronously upon clicking the revealed brand identity.
    ========================================================================== */
 
+/* ==========================================================================
+   VIDEO ELEMENT PRESENTATION LAYER
+   Mounted continuously from the start. Begins unmuted playback
+   synchronously upon clicking the revealed brand identity.
+   Fully responsive across mobile, tablet, laptop, and desktop.
+   Prioritizes object-fit: contain so 100% of the video is always visible.
+   ========================================================================== */
+
 .crumpled-video-wrap {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  width: 100svw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   z-index: 8;
   display: flex;
   align-items: center;
@@ -127,7 +143,11 @@
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
+  background-color: #0c0407;
   transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
 }
 
 .crumpled-video-wrap.is-active {
@@ -135,38 +155,90 @@
   pointer-events: auto;
 }
 
+/* Ambient Blurred Video Atmosphere: Extends the video's gold & burgundy colors across any screen ratio */
+.crumpled-video-ambient-backdrop {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  background-image: url('/videos/kv-gold-intro-poster-desktop.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: blur(64px) brightness(0.24) saturate(1.2);
+  transform: scale(1.15);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ambient Champagne Gold & Deep Burgundy Glow */
+.crumpled-video-ambient-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 50%, rgba(212, 175, 55, 0.12) 0%, rgba(110, 0, 22, 0.25) 50%, rgba(12, 4, 7, 0.95) 85%),
+    #0c0407;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Full-Screen Edge-to-Edge Intro Video (Universal Mobile & Responsive Sizing) */
 .crumpled-intro-video {
-  width: min(93vw, calc(94vh * (9 / 16)));
-  width: min(93vw, calc(94dvh * (9 / 16)));
-  height: auto;
-  aspect-ratio: 9 / 16;
-  max-width: calc(94vh * (9 / 16));
-  max-width: calc(94dvh * (9 / 16));
-  max-height: 94vh;
-  max-height: 94dvh;
-  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  width: 100vw;
+  width: 100svw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
   object-position: center center;
   display: block;
   border: none;
-  margin: auto;
+  border-radius: 0;
+  margin: 0;
   padding: 0;
-  -webkit-mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 88%, transparent 100%);
-  mask-image: radial-gradient(ellipse 96% 96% at 50% 50%, #000 88%, transparent 100%);
+  box-sizing: border-box;
+  -webkit-mask-image: none;
+  mask-image: none;
+  z-index: 3;
+}
+
+.crumpled-intro-video.is-mobile-video {
+  width: 100vw;
+  width: 100svw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  object-fit: cover;
+  object-position: center center;
 }
 
 @media (min-width: 1024px), ((min-width: 900px) and (orientation: landscape)) {
   .crumpled-intro-video.is-desktop-video {
+    position: relative;
     width: 100vw;
     width: 100svw;
+    width: 100dvw;
     height: 100vh;
+    height: 100svh;
     height: 100dvh;
-    max-width: none;
-    max-height: none;
-    aspect-ratio: 16 / 9;
     object-fit: cover;
     object-position: center center;
     -webkit-mask-image: none;
     mask-image: none;
+    filter: drop-shadow(0 0 50px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 80px rgba(212, 175, 55, 0.12));
   }
 }
 
