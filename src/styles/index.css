@@ -519,3 +519,24 @@ html.lenis, html.lenis body {
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.3);
 }
 
+/* ==========================================================================
+   Vercel React Best Practice: rendering-content-visibility
+   Defers layout and paint of offscreen sections for instant initial rendering
+   ========================================================================== */
+.gold-collection,
+.buying-service-section,
+.journey-of-gold,
+.journey-conclusion,
+.gold-tree-experience,
+.video-reveal,
+.founders-section,
+.why-kvgold-section,
+.testimonials-section,
+.qr-visiting-card-section,
+.store-locator-doorstep,
+.kv-gold-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 750px;
+}
+
+

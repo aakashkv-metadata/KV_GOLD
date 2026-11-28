@@ -35,7 +35,38 @@ export default function App() {
     return false;
   });
   const [isVisitingCardRoute, setIsVisitingCardRoute] = useState(false);
+  const [mountMain, setMountMain] = useState(introDone);
   const lenisRef = useRef(null);
+
+  // Defer heavy homepage DOM mounting to idle time while intro is visible
+  useEffect(() => {
+    if (introDone) {
+      setMountMain(true);
+      return;
+    }
+    const scheduleIdle = typeof window !== 'undefined' && window.requestIdleCallback
+      ? window.requestIdleCallback
+      : (cb) => setTimeout(cb, 600);
+    
+    const idleId = scheduleIdle(() => {
+      setMountMain(true);
+    });
+
+    return () => {
+      if (typeof window !== 'undefined' && window.cancelIdleCallback) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, [introDone]);
+
+  useEffect(() => {
+    if (mountMain && typeof window !== 'undefined') {
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+    }
+  }, [mountMain]);
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const isCardPath = window.location.pathname === '/visiting-card' || window.location.hash === '#visiting-card';
@@ -158,67 +189,71 @@ export default function App() {
           />
         )}
 
-        {/* ULTRA PREMIUM 3D GOLD UNIVERSE (3D MOLTEN GOLD RIVER + MULTI-RIBBONS + LIGHT TRAILS + SHIMMER + BURGUNDY VELVET CLOUDS) */}
-        <KVGoldCinematicBackground active={introDone} />
+        {mountMain && (
+          <>
+            {/* ULTRA PREMIUM 3D GOLD UNIVERSE (3D MOLTEN GOLD RIVER + MULTI-RIBBONS + LIGHT TRAILS + SHIMMER + BURGUNDY VELVET CLOUDS) */}
+            <KVGoldCinematicBackground active={introDone} />
 
-      {/* Interactive Apple Vision Pro-Style Mouse Follow Glow */}
-      <MouseGlow />
+            {/* Interactive Apple Vision Pro-Style Mouse Follow Glow */}
+            <MouseGlow />
 
-      {/* Top Navbar with live ticker */}
-      <Navbar onOpenSchemeModal={handleOpenModal} introDone={introDone} />
+            {/* Top Navbar with live ticker */}
+            <Navbar onOpenSchemeModal={handleOpenModal} introDone={introDone} />
 
-      {/* Hero Section */}
-      <main style={{ position: 'relative', zIndex: 2 }}>
-        <Hero onOpenSchemeModal={handleOpenModal} introDone={introDone} />
+            {/* Hero Section */}
+            <main style={{ position: 'relative', zIndex: 2 }}>
+              <Hero onOpenSchemeModal={handleOpenModal} introDone={introDone} />
 
-        {/* Core Transparency & Trust Pillars */}
-        <GoldTrustPillars />
+              {/* Core Transparency & Trust Pillars */}
+              <GoldTrustPillars />
 
-        {/* Cinematic Gateway: SCROLL TO EXPLORE KV GOLD */}
-        <KVGoldScrollExplore />
+              {/* Cinematic Gateway: SCROLL TO EXPLORE KV GOLD */}
+              <KVGoldScrollExplore />
 
-        {/* Unified Gold Collection: Row 1 (Chain Models) + Row 2 (Other Gold Ornaments) */}
-        <GoldCollection onOpenSchemeModal={handleOpenModal} />
+              {/* Unified Gold Collection: Row 1 (Chain Models) + Row 2 (Other Gold Ornaments) */}
+              <GoldCollection onOpenSchemeModal={handleOpenModal} />
 
-        {/* Gold Buying & Selling Service (Sell Your Gold With Confidence) */}
-        <GoldBuyingService onOpenSchemeModal={handleOpenModal} />
+              {/* Gold Buying & Selling Service (Sell Your Gold With Confidence) */}
+              <GoldBuyingService onOpenSchemeModal={handleOpenModal} />
 
-        {/* Cinematic Journey of Gold Scroll-Driven Storytelling Section (2005 -> 2026) */}
-        <JourneyOfGold onOpenSchemeModal={handleOpenModal} />
+              {/* Cinematic Journey of Gold Scroll-Driven Storytelling Section (2005 -> 2026) */}
+              <JourneyOfGold onOpenSchemeModal={handleOpenModal} />
 
-        {/* The Journey Continues / CTA Section */}
-        <JourneyConclusion onOpenSchemeModal={handleOpenModal} />
+              {/* The Journey Continues / CTA Section */}
+              <JourneyConclusion onOpenSchemeModal={handleOpenModal} />
 
-        {/* THE GOLD TREE: Ultra-Premium Interactive Jewellery Experience */}
-        <GoldTreeExperience onOpenSchemeModal={handleOpenModal} />
+              {/* THE GOLD TREE: Ultra-Premium Interactive Jewellery Experience */}
+              <GoldTreeExperience onOpenSchemeModal={handleOpenModal} />
 
-        {/* Cinematic Golden Double Door Opening & Autoplay Brand Film Reveal */}
-        <VideoReveal />
+              {/* Cinematic Golden Double Door Opening & Autoplay Brand Film Reveal */}
+              <VideoReveal />
 
-        {/* NEW Founders & Leadership Storytelling Section */}
-        <Founders onOpenSchemeModal={handleOpenModal} />
+              {/* NEW Founders & Leadership Storytelling Section */}
+              <Founders onOpenSchemeModal={handleOpenModal} />
 
-        {/* NEW "WHY KV GOLD?" Cinematic Video Section */}
-        <WhyKVGoldVideo />
+              {/* NEW "WHY KV GOLD?" Cinematic Video Section */}
+              <WhyKVGoldVideo />
 
-        {/* Customer Reviews & Testimonials Section (VengeanceUI Stacked Deck Interaction) */}
-        <Testimonials />
+              {/* Customer Reviews & Testimonials Section (VengeanceUI Stacked Deck Interaction) */}
+              <Testimonials />
 
-        {/* ================================================================
-            KV GOLD — CINEMATIC QR VISITING CARD EXPERIENCE
-            Positioned in the empty wide space immediately ABOVE the footer
-            ================================================================ */}
-        <KVGoldQRExperience onOpenSchemeModal={handleOpenModal} />
+              {/* ================================================================
+                  KV GOLD — CINEMATIC QR VISITING CARD EXPERIENCE
+                  Positioned in the empty wide space immediately ABOVE the footer
+                  ================================================================ */}
+              <KVGoldQRExperience onOpenSchemeModal={handleOpenModal} />
 
-        {/* ================================================================
-            KV GOLD — INTERACTIVE STORE LOCATOR & DOORSTEP VALUATION BOOKING
-            Positioned compactly right above the footer
-            ================================================================ */}
-        <StoreLocatorDoorstep />
-      </main>
+              {/* ================================================================
+                  KV GOLD — INTERACTIVE STORE LOCATOR & DOORSTEP VALUATION BOOKING
+                  Positioned compactly right above the footer
+                  ================================================================ */}
+              <StoreLocatorDoorstep />
+            </main>
 
-      {/* Footer */}
-      <Footer />
+            {/* Footer */}
+            <Footer />
+          </>
+        )}
 
       {/* Floating Quick Action Hotlines (Bottom Right) */}
       <div className="floating-quick-hotlines">

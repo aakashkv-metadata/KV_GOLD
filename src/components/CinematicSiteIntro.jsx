@@ -260,7 +260,7 @@ export default function CinematicSiteIntro({ onComplete }) {
       <DataRain
         fullscreen={false}
         palette={KV_GOLD_PALETTE}
-        particleCount={isDesktop ? 340 : 200}
+        particleCount={isDesktop ? 160 : 90}
         speed={0.65}
         bloom={true}
         vignette={false}
@@ -301,7 +301,7 @@ export default function CinematicSiteIntro({ onComplete }) {
           poster={isDesktop ? DESKTOP_POSTER_SRC : MOBILE_POSTER_SRC}
           className={`crumpled-intro-video ${isDesktop ? 'is-desktop-video' : 'is-mobile-video'}`}
           playsInline
-          preload="auto"
+          preload="metadata"
           disablePictureInPicture
           onEnded={handleVideoEnded}
           onError={handleVideoError}
@@ -348,7 +348,7 @@ export default function CinematicSiteIntro({ onComplete }) {
               paper="#150308"
               border="0px"
               radius="3px"
-              creases={65}
+              creases={28}
               finish="satin"
               light={75}
               ballSize={isDesktop ? 135 : 115}
