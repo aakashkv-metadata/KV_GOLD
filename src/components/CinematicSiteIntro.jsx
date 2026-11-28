@@ -41,11 +41,15 @@ export default function CinematicSiteIntro({ onComplete }) {
   // Paper open state (true when unfolded via hover or tap, false when wrapped)
   const [isOpen, setIsOpen] = useState(false);
   const [isUnfoldComplete, setIsUnfoldComplete] = useState(false);
+  const [showPaper, setShowPaper] = useState(true);
 
   // Responsive video variant: mobile (portrait) vs desktop (landscape)
   const [isDesktop, setIsDesktop] = useState(getIsDesktop);
   const isDesktopRef = useRef(isDesktop);
-  isDesktopRef.current = isDesktop;
+
+  useEffect(() => {
+    isDesktopRef.current = isDesktop;
+  }, [isDesktop]);
 
   const transitionStartedRef = useRef(false);
   const hasEnteredRef = useRef(false);
@@ -97,6 +101,7 @@ export default function CinematicSiteIntro({ onComplete }) {
       }
       setIsOpen(false);
       setIsUnfoldComplete(false);
+      setShowPaper(true);
       setStage('INVITATION');
     };
 
@@ -142,7 +147,9 @@ export default function CinematicSiteIntro({ onComplete }) {
       try {
         videoEl.muted = false;
         videoEl.volume = 1.0;
-        videoEl.currentTime = 0;
+        if (videoEl.currentTime > 0) {
+          videoEl.currentTime = 0;
+        }
         const playPromise = videoEl.play();
         if (playPromise !== undefined) {
           playPromise
@@ -164,6 +171,11 @@ export default function CinematicSiteIntro({ onComplete }) {
 
     // Concurrently trigger visual cross-fade into full-screen video
     setStage('PLAYING_VIDEO');
+
+    // Teardown WebGL paper simulation after 400ms crossfade to give 100% GPU to video
+    setTimeout(() => {
+      setShowPaper(false);
+    }, 400);
   }, []);
 
   // 4. Background Click / Tap (Mobile: Close open paper if user taps outside)
@@ -244,17 +256,18 @@ export default function CinematicSiteIntro({ onComplete }) {
       {/* Layer 2: Deep Obsidian & Royal Burgundy Aura */}
       <div className="crumpled-atmospheric-bg" aria-hidden="true" />
 
-      {/* Layer 2.5: Atmospheric Golden DataRain Particle Streams (Continuous & Zero-Reset) */}
+      {/* Layer 2.5: Atmospheric Golden DataRain Particle Streams (Only active during invitation) */}
       <DataRain
         fullscreen={false}
         palette={KV_GOLD_PALETTE}
-        particleCount={650}
+        particleCount={isDesktop ? 340 : 200}
         speed={0.65}
         bloom={true}
         vignette={false}
         grain={true}
         centerAttenuation={true}
         interactive={true}
+        active={stage === 'INVITATION'}
         className="welcome-datarain-bg"
       />
 
@@ -295,67 +308,69 @@ export default function CinematicSiteIntro({ onComplete }) {
         />
       </div>
 
-      {/* Layer 6: Minimal Interactive Paper Stage */}
-      <div
-        className={`crumpled-paper-stage ${stage === 'PLAYING_VIDEO' || stage === 'ENDING' ? 'stage-fading-out' : ''}`}
-        aria-hidden={isVideoVisible}
-        onClick={(e) => e.stopPropagation()}
-        onPointerUp={(e) => e.stopPropagation()}
-        onTouchEnd={(e) => e.stopPropagation()}
-      >
+      {/* Layer 6: Minimal Interactive Paper Stage (Cleanly dismantled during video playback to dedicate 100% GPU to video) */}
+      {showPaper && (
         <div
-          className={`paper-box-wrapper ${isOpen ? 'is-open' : 'is-wrapped'}`}
-          onPointerEnter={(e) => {
-            if (e.pointerType === 'touch') return;
-            if (paperRef.current && paperRef.current.open) {
-              paperRef.current.open();
-            }
-          }}
-          onPointerLeave={(e) => {
-            if (e.pointerType === 'touch') return;
-            if (paperRef.current && paperRef.current.close) {
-              paperRef.current.close();
-            }
-          }}
+          className={`crumpled-paper-stage ${stage === 'PLAYING_VIDEO' || stage === 'ENDING' ? 'stage-fading-out' : ''}`}
+          aria-hidden={isVideoVisible}
+          onClick={(e) => e.stopPropagation()}
+          onPointerUp={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => e.stopPropagation()}
         >
-          {/* Ground shadow beneath paper */}
-          <div className="paper-ambient-floor-shadow" aria-hidden="true" />
-
-          {/* WebGL 3D Crumpled Paper Component (Unfolds on hover, wraps back on leave) */}
-          <CrumpledPaperReveal
-            ref={paperRef}
-            image={BRAND_INVITATION_IMG}
-            alt="KV GOLD Luxury Brand Invitation"
-            trigger="hover"
-            startState="crumpled"
-            fold="thirds"
-            shape={1}
-            ratio="4:5"
-            paper="#150308"
-            border="0px"
-            radius="3px"
-            creases={65}
-            finish="satin"
-            light={75}
-            ballSize={isDesktop ? 135 : 115}
-            shadow="rgba(10, 2, 5, 0.75)"
-            disableRecrumple={false}
-            onOpenChange={handleOpenChange}
-            onUnfoldComplete={handleUnfoldComplete}
-            onPosterClick={handleBrandClick}
-            style={{ width: '100%', height: '100%' }}
-          />
-
-          {/* Brand Identity Glow Aura (Atmospheric luxury overlay, pointer-events: none) */}
           <div
-            className={`brand-identity-hotspot ${isOpen ? 'is-interactive' : ''}`}
-            aria-hidden="true"
+            className={`paper-box-wrapper ${isOpen ? 'is-open' : 'is-wrapped'}`}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'touch') return;
+              if (paperRef.current && paperRef.current.open) {
+                paperRef.current.open();
+              }
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'touch') return;
+              if (paperRef.current && paperRef.current.close) {
+                paperRef.current.close();
+              }
+            }}
           >
-            {/* Subtle interactive hover aura indicating clickability */}
-            <div className="brand-identity-glow-aura" aria-hidden="true" />
+            {/* Ground shadow beneath paper */}
+            <div className="paper-ambient-floor-shadow" aria-hidden="true" />
+
+            {/* WebGL 3D Crumpled Paper Component (Unfolds on hover, wraps back on leave) */}
+            <CrumpledPaperReveal
+              ref={paperRef}
+              image={BRAND_INVITATION_IMG}
+              alt="KV GOLD Luxury Brand Invitation"
+              trigger="hover"
+              startState="crumpled"
+              fold="thirds"
+              shape={1}
+              ratio="4:5"
+              paper="#150308"
+              border="0px"
+              radius="3px"
+              creases={65}
+              finish="satin"
+              light={75}
+              ballSize={isDesktop ? 135 : 115}
+              shadow="rgba(10, 2, 5, 0.75)"
+              disableRecrumple={false}
+              onOpenChange={handleOpenChange}
+              onUnfoldComplete={handleUnfoldComplete}
+              onPosterClick={handleBrandClick}
+              style={{ width: '100%', height: '100%' }}
+            />
+
+            {/* Brand Identity Glow Aura (Atmospheric luxury overlay, pointer-events: none) */}
+            <div
+              className={`brand-identity-hotspot ${isOpen ? 'is-interactive' : ''}`}
+              aria-hidden="true"
+            >
+              {/* Subtle interactive hover aura indicating clickability */}
+              <div className="brand-identity-glow-aura" aria-hidden="true" />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

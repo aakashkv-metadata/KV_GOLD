@@ -50,6 +50,13 @@ export default function JewelleryInspectorModal({ item, onClose, onOpenSchemeMod
 
 
 
+  // Clean Exit Handler
+  const handleClose = () => {
+    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+    if (rafPosRef.current) cancelAnimationFrame(rafPosRef.current);
+    onClose();
+  };
+
   // Keyboard accessibility: ESC key closes modal
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -61,37 +68,6 @@ export default function JewelleryInspectorModal({ item, onClose, onOpenSchemeMod
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  // Body Scroll Lock & Exact Position Restoration on Unmount
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    const originalPaddingRight = document.body.style.paddingRight;
-    const scrollY = window.scrollY;
-
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      document.body.style.paddingRight = originalPaddingRight;
-      window.scrollTo(0, scrollY);
-
-      // Restore focus to opening element
-      if (triggerElementRef.current && typeof triggerElementRef.current.focus === 'function') {
-        try {
-          triggerElementRef.current.focus();
-        } catch (e) {
-          // Ignore focus errors
-        }
-      }
-    };
-  }, []);
-
-  // Clean Exit Handler
-  const handleClose = () => {
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    if (rafPosRef.current) cancelAnimationFrame(rafPosRef.current);
-    onClose();
-  };
 
   // Smooth Auto-Rotate RAF loop
   useEffect(() => {
@@ -316,9 +292,7 @@ export default function JewelleryInspectorModal({ item, onClose, onOpenSchemeMod
                       top: `${magnifierPos.y}px`,
                       backgroundImage: `url(${item.image})`,
                       backgroundPosition: `-${magnifierPos.x * 1.8}px -${magnifierPos.y * 1.8}px`,
-                      backgroundSize: `${(containerRef.current?.offsetWidth || 300) * 2.2}px ${
-                        (containerRef.current?.offsetHeight || 300) * 2.2
-                      }px`,
+                      backgroundSize: '220% 220%',
                     }}
                   >
                     <div className="loupe-crosshair" aria-hidden="true" />

@@ -61,6 +61,7 @@ function DataRainComponent({
   // Persistent simulation state in refs — immune to component re-renders
   const particlesRef = useRef([]);
   const animFrameRef = useRef(null);
+  const renderRef = useRef(null);
   const isRunningRef = useRef(true);
   const isPausedRef = useRef(false);
   const lastTimeRef = useRef(0);
@@ -86,7 +87,14 @@ function DataRainComponent({
       interactive,
       active
     };
-  });
+    if (!active && animFrameRef.current) {
+      cancelAnimationFrame(animFrameRef.current);
+      animFrameRef.current = null;
+    } else if (active && !animFrameRef.current && isRunningRef.current && !isPausedRef.current && renderRef.current) {
+      lastTimeRef.current = performance.now();
+      animFrameRef.current = requestAnimationFrame(renderRef.current);
+    }
+  }, [active, palette, particleCount, speed, centerAttenuation, interactive]);
 
   // Single mount effect — initializes canvas and starts the lifelong animation loop
   useEffect(() => {
@@ -246,7 +254,8 @@ function DataRainComponent({
         if (isPausedRef.current) {
           isPausedRef.current = false;
           lastTimeRef.current = performance.now();
-          animFrameRef.current = requestAnimationFrame(render);
+          renderRef.current = render;
+    animFrameRef.current = requestAnimationFrame(render);
         }
       }
     };
@@ -276,6 +285,10 @@ function DataRainComponent({
     // Lifelong Simulation & Rendering Loop
     const render = (currentTime) => {
       if (!isRunningRef.current || isPausedRef.current) return;
+      if (!propsRef.current.active) {
+        animFrameRef.current = null;
+        return;
+      }
 
       const dt = Math.min(33, Math.max(1, currentTime - lastTimeRef.current));
       lastTimeRef.current = currentTime;
@@ -415,6 +428,7 @@ function DataRainComponent({
       animFrameRef.current = requestAnimationFrame(render);
     };
 
+    renderRef.current = render;
     animFrameRef.current = requestAnimationFrame(render);
 
     // Lifelong cleanup when opening experience is completely unmounted

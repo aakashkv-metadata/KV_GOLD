@@ -4,9 +4,12 @@ import '../styles/hero.css';
 
 const TOTAL_FRAMES = 115; // 0.0s to 7.15s (strictly terminates before any pricing/rate content)
 
-export default function Hero({ onOpenSchemeModal }) {
+export default function Hero({ onOpenSchemeModal, introDone = true }) {
   const trackRef = useRef(null);
   const canvasRef = useRef(null);
+
+  const introDoneRef = useRef(introDone);
+  const loadRemainingRef = useRef(null);
 
   // Direct DOM Refs for 60fps style updates with zero React re-renders
   const phase1Ref = useRef(null);
@@ -90,13 +93,24 @@ export default function Hero({ onOpenSchemeModal }) {
       }
     };
 
-    // Immediate initial crisp chunk
-    loadFrameChunk(1, 15);
+    let idleTimer1 = null;
+    let idleTimer2 = null;
+    let idleTimer3 = null;
 
-    // Staggered idle background chunks (Zero network/decoding contention)
-    const idleTimer1 = setTimeout(() => loadFrameChunk(15, 45), 400);
-    const idleTimer2 = setTimeout(() => loadFrameChunk(45, 80), 900);
-    const idleTimer3 = setTimeout(() => loadFrameChunk(80, TOTAL_FRAMES), 1400);
+    const startLoadingRemaining = () => {
+      loadFrameChunk(1, 15);
+      idleTimer1 = setTimeout(() => loadFrameChunk(15, 45), 350);
+      idleTimer2 = setTimeout(() => loadFrameChunk(45, 80), 800);
+      idleTimer3 = setTimeout(() => loadFrameChunk(80, TOTAL_FRAMES), 1200);
+    };
+
+    loadRemainingRef.current = startLoadingRemaining;
+
+    // Only start flooding the network with 115 frames if intro is finished;
+    // otherwise wait so the intro video has 100% network bandwidth!
+    if (introDoneRef.current) {
+      startLoadingRemaining();
+    }
 
     // ------------------------------------------------------------------------
     // SCROLL TRACKING & SNAPPY RAF INTERPOLATION
@@ -245,6 +259,13 @@ export default function Hero({ onOpenSchemeModal }) {
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
+
+  useEffect(() => {
+    introDoneRef.current = introDone;
+    if (introDone && loadRemainingRef.current) {
+      loadRemainingRef.current();
+    }
+  }, [introDone]);
 
   return (
     <div className="hero-product-scroll-track" id="hero" ref={trackRef}>

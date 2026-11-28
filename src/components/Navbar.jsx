@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import GoldPriceTicker from './GoldPriceTicker';
 import '../styles/navbar.css';
 
-export default function Navbar({ onOpenSchemeModal }) {
+export default function Navbar({ onOpenSchemeModal, introDone = true }) {
   const [scrolled, setScrolled] = useState(false);
   const navWrapperRef = useRef(null);
   const bannerVideoRef = useRef(null);
@@ -45,10 +45,10 @@ export default function Navbar({ onOpenSchemeModal }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Guarantee background video playback & respect reduced motion
+  // Guarantee background video playback once intro completes & respect reduced motion
   useEffect(() => {
     const video = bannerVideoRef.current;
-    if (!video) return;
+    if (!video || !introDone) return;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       video.pause();
@@ -61,7 +61,7 @@ export default function Navbar({ onOpenSchemeModal }) {
     if (playPromise !== undefined) {
       playPromise.catch(() => {});
     }
-  }, []);
+  }, [introDone]);
 
   return (
     <header className="nav-wrapper" ref={navWrapperRef}>

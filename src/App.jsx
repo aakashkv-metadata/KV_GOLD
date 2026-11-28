@@ -159,17 +159,17 @@ export default function App() {
         )}
 
         {/* ULTRA PREMIUM 3D GOLD UNIVERSE (3D MOLTEN GOLD RIVER + MULTI-RIBBONS + LIGHT TRAILS + SHIMMER + BURGUNDY VELVET CLOUDS) */}
-        <KVGoldCinematicBackground />
+        <KVGoldCinematicBackground active={introDone} />
 
       {/* Interactive Apple Vision Pro-Style Mouse Follow Glow */}
       <MouseGlow />
 
       {/* Top Navbar with live ticker */}
-      <Navbar onOpenSchemeModal={handleOpenModal} />
+      <Navbar onOpenSchemeModal={handleOpenModal} introDone={introDone} />
 
       {/* Hero Section */}
       <main style={{ position: 'relative', zIndex: 2 }}>
-        <Hero onOpenSchemeModal={handleOpenModal} />
+        <Hero onOpenSchemeModal={handleOpenModal} introDone={introDone} />
 
         {/* Core Transparency & Trust Pillars */}
         <GoldTrustPillars />

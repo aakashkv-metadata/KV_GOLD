@@ -14,8 +14,10 @@ import React, { useEffect, useRef } from 'react';
  * 9. Content Safe Zone (Center dark mask for crystal-clear readability)
  * 10. Tab Visibility Auto-Pause & Reduced Motion Support
  */
-export default function KVGoldCinematicBackground() {
+export default function KVGoldCinematicBackground({ active = true }) {
   const canvasRef = useRef(null);
+  const activeRef = useRef(active);
+  const renderRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -398,13 +400,16 @@ export default function KVGoldCinematicBackground() {
         ctx.restore();
       });
 
-      if (prefersReducedMotion) return;
+      if (prefersReducedMotion || !activeRef.current) return;
 
       time += 1;
       animFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    renderRef.current = render;
+    if (activeRef.current) {
+      render();
+    }
 
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -413,6 +418,13 @@ export default function KVGoldCinematicBackground() {
       cancelAnimationFrame(animFrameId);
     };
   }, []);
+
+  useEffect(() => {
+    activeRef.current = active;
+    if (active && renderRef.current) {
+      renderRef.current();
+    }
+  }, [active]);
 
   return (
     <div className="kv-cinematic-3d-background-root" aria-hidden="true">
