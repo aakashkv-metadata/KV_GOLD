@@ -335,6 +335,33 @@ export default function CinematicSiteIntro({ onComplete }) {
             {/* Ground shadow beneath paper */}
             <div className="paper-ambient-floor-shadow" aria-hidden="true" />
 
+            {/* Instant Millisecond-0 Visual Luxury Invitation Ball (Visible instantly before WebGL is ready) */}
+            <div
+              className="paper-instant-preview"
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                width: isDesktop ? '135px' : '115px',
+                height: isDesktop ? '135px' : '115px',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle at 35% 35%, #D4AF37 0%, #8A6818 45%, #1f050d 80%, #0d0205 100%)',
+                boxShadow: '0 20px 45px rgba(0, 0, 0, 0.75), 0 0 35px rgba(212, 175, 55, 0.3), inset -4px -4px 12px rgba(0,0,0,0.85), inset 4px 4px 8px rgba(255, 235, 160, 0.45)',
+                pointerEvents: 'none',
+                zIndex: 1,
+                opacity: isOpen ? 0 : 0.95,
+                transition: 'opacity 0.45s ease',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <img
+                src="/gold-crest.svg"
+                alt=""
+                style={{ width: '58%', height: '58%', opacity: 0.88, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.7))' }}
+              />
+            </div>
+
             {/* WebGL 3D Crumpled Paper Component (Unfolds on hover, wraps back on leave) */}
             <CrumpledPaperReveal
               ref={paperRef}
@@ -357,7 +384,7 @@ export default function CinematicSiteIntro({ onComplete }) {
               onOpenChange={handleOpenChange}
               onUnfoldComplete={handleUnfoldComplete}
               onPosterClick={handleBrandClick}
-              style={{ width: '100%', height: '100%' }}
+              style={{ width: '100%', maxWidth: '100%' }}
             />
 
             {/* Brand Identity Glow Aura (Atmospheric luxury overlay, pointer-events: none) */}

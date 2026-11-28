@@ -275,6 +275,7 @@
   width: min(84vw, calc(72dvh * 0.8), 440px);
   aspect-ratio: 4 / 5;
   height: auto;
+  min-height: min(calc(84vw * 1.25), 72dvh, 550px);
   max-height: min(72dvh, 550px);
   max-width: min(84vw, 440px);
   display: flex;
