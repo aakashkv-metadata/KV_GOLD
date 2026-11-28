@@ -386,7 +386,20 @@
 /* Reduced Motion Safety */
 @media (prefers-reduced-motion: reduce) {
   .crumpled-dust-particle,
-  .brand-identity-glow-aura {
+  .brand-identity-glow-aura,
+  .mobile-intro-touch-hint {
     animation: none !important;
   }
 }
+
+@keyframes mobileHintPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateX(-50%) translateY(-3px);
+  }
+}
+

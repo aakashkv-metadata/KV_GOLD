@@ -301,6 +301,8 @@ export default function CinematicSiteIntro({ onComplete }) {
           poster={isDesktop ? DESKTOP_POSTER_SRC : MOBILE_POSTER_SRC}
           className={`crumpled-intro-video ${isDesktop ? 'is-desktop-video' : 'is-mobile-video'}`}
           playsInline
+          webkit-playsinline="true"
+          x5-playsinline="true"
           preload="metadata"
           disablePictureInPicture
           onEnded={handleVideoEnded}
@@ -396,6 +398,35 @@ export default function CinematicSiteIntro({ onComplete }) {
               <div className="brand-identity-glow-aura" aria-hidden="true" />
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Elegant Mobile Touch Interaction Affordance */}
+      {!isDesktop && stage === 'INVITATION' && (
+        <div
+          className="mobile-intro-touch-hint"
+          style={{
+            position: 'absolute',
+            bottom: '10%',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            color: '#E7C875',
+            fontFamily: "'Cinzel', serif",
+            fontSize: '0.74rem',
+            letterSpacing: '0.16em',
+            textTransform: 'uppercase',
+            pointerEvents: 'none',
+            opacity: 0.85,
+            animation: 'mobileHintPulse 2.4s ease-in-out infinite',
+            whiteSpace: 'nowrap',
+            zIndex: 15,
+            textShadow: '0 2px 10px rgba(0,0,0,0.85)'
+          }}
+        >
+          <span>{isOpen ? 'Tap To Experience Film ✦' : 'Tap To Open Invitation ✦'}</span>
         </div>
       )}
     </div>
